@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📦 Eurotechnik Scan</title>
+  <style>
+    body {
+      background-color: #0f4c75;
+      color: white;
+      font-family: sans-serif;
+      text-align: center;
+      margin: 0;
+    }
+    header {
+      background-color: #1b262c;
+      padding: 15px;
+    }
+    video {
+      width: 90%;
+      max-width: 400px;
+      border: 2px solid #3282b8;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    button {
+      background-color: #3282b8;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      margin-top: 20px;
+      font-size: 16px;
+    }
+    #rezultat {
+      margin-top: 20px;
+      font-size: 18px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <header><h1>📦 Eurotechnik Scan</h1></header>
+
+  <main>
+    <video id="camera" autoplay playsinline></video>
+    <div id="rezultat">Scanează un cod QR...</div>
+    <button id="pornesteCamera">Pornește camera</button>
+  </main>
+
+  <!-- Biblioteca pentru scanare QR -->
+  <script src="https://unpkg.com/html5-qrcode/minified/html5-qrcode.min.js"></script>
+  <script>
+    const rezultat = document.getElementById("rezultat");
+    const btn = document.getElementById("pornesteCamera");
+    let scanner = null;
+
+    async function startCamera() {
+      try {
+        // Cerem accesul la cameră (merge și pe Android, și pe iPhone)
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        rezultat.textContent = "🔍 Pornim camera...";
+
+        if (scanner) await scanner.stop();
+
+        // Inițializăm cititorul QR
+        scanner = new Html5Qrcode("camera");
+
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 250, height: 250 } },
+          (decodedText) => {
+            rezultat.innerHTML = "✅ Cod scanat:\n" + decodedText;
+            scanner.stop(); // oprește camera după primul cod găsit
+          },
+          (error) => {} // ignorăm erorile minore
+        );
+      } catch (err) {
+        console.error("Eroare cameră:", err);
+        rezultat.innerHTML = `
+          ⚠️ Nu s-a putut accesa camera.<br>
+          Verifică următoarele:<br>
+          • Permite accesul la cameră din browser.<br>
+          • Dacă e pe iPhone, mergi în Setări → Safari → Permite Camera.<br>
+          • Dacă e pe Android, mergi la Setări aplicație → Permisiuni → Activează Camera.
+        `;
+      }
+    }
+
+    btn.addEventListener("click", startCamera);
+  </script>
+</body>
+</html>
